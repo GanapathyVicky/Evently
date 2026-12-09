@@ -1,3 +1,29 @@
+# Event Registration Platform
+
+Full-stack app: organizations sign up, create events, build a public landing page and a custom registration form, set free ticket categories with seat limits, and manage participants. This is a hiring assignment; the author must be able to explain every line.
+
+## Stack
+Next.js App Router + TypeScript, Tailwind CSS, PostgreSQL (Neon) via Prisma 6, Zod, React Hook Form, JWT (jose) in an httpOnly cookie, bcryptjs, Cloudinary (images), Nodemailer (email). Follow the conventions of the installed Next.js version (for example params and cookies() are async in 15+, and middleware is named proxy in 16+).
+
+## Structure
+- src/app/api/** : route handlers. Keep them thin: parse, validate, call a service, return JSON.
+- src/services/** : business logic and Prisma queries.
+- src/lib/** : prisma client, auth/session, env, cloudinary, email, Zod validators.
+- src/components/page-renderer : draws the landing page from sections + theme. Used for BOTH the preview and the public page.
+- src/components/form-renderer : draws the registration form from FormField rows.
+
+## Rules
+1. Security: every dashboard API takes the organization id from the session, never from the body or URL. Queries for events and registrations MUST filter by that organizationId. Return 404 (not 403) when a resource belongs to another org.
+2. Validate all input with Zod on the server, and reuse the same schemas on the client.
+3. Never return passwordHash or secrets. Never commit .env.
+4. Registration must check event status, registration window and seat availability inside a database transaction with a row lock on the event.
+5. API responses: { data } on success and { error: { message, fields? } } on failure, with correct HTTP status codes.
+6. Keep code simple and readable: small functions, clear names, comments only where the why is not obvious. No unused code, no over-engineering.
+7. UI is mobile-first and responsive, with loading, empty and error states on every screen.
+8. Dates are stored in UTC and displayed in Asia/Kolkata.
+9. After finishing a task: run `npx tsc --noEmit` and `npm run lint`, fix all errors, then list the changed files and summarize the key logic in plain language.
+10. Do not run git commit. The author commits manually after reviewing.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
