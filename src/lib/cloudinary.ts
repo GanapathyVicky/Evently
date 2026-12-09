@@ -24,10 +24,10 @@ function ensureConfigured() {
 
 export async function uploadImage(file: File, folder: string) {
   if (!ALLOWED_TYPES.has(file.type)) {
-    throw new Error("Logo must be a JPG, PNG, or WebP image");
+    throw new Error("Image must be a JPG, PNG, or WebP file");
   }
   if (file.size > MAX_SIZE_BYTES) {
-    throw new Error("Logo must be 2 MB or smaller");
+    throw new Error("Image must be 2 MB or smaller");
   }
 
   ensureConfigured();

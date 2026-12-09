@@ -32,11 +32,12 @@ export function handleApiError(error: unknown) {
   if (error instanceof AuthError) {
     return fail(error.message, error.status);
   }
-  if (error instanceof Error && error.message === "Logo must be a JPG, PNG, or WebP image") {
-    return fail(error.message, 400, { logo: [error.message] });
-  }
-  if (error instanceof Error && error.message === "Logo must be 2 MB or smaller") {
-    return fail(error.message, 400, { logo: [error.message] });
+  const imageErrors = new Set([
+    "Image must be a JPG, PNG, or WebP file",
+    "Image must be 2 MB or smaller",
+  ]);
+  if (error instanceof Error && imageErrors.has(error.message)) {
+    return fail(error.message, 400, { file: [error.message], logo: [error.message] });
   }
   return fail("Internal server error", 500);
 }
