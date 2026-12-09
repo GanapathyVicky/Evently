@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ORG
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+}
+
+enum SectionType {
+  ABOUT
+  SCHEDULE
+  SPEAKERS
+  SPONSORS
+  VENUE
+  FAQ
+  CONTACT
+}
+
+enum FieldType {
+  SHORT_TEXT
+  LONG_TEXT
+  EMAIL
+  PHONE
+  NUMBER
+  DROPDOWN
+  RADIO
+  CHECKBOX
+  DATE
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  logoUrl      String?
+  description  String?
+  role         Role     @default(ORG)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  events       Event[]
+}
+
+model Event {
+  id                   String          @id @default(cuid())
+  organizationId       String
+  organization         Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                 String
+  slug                 String          @unique
+  description          String
+  category             String
+  startAt              DateTime
+  endAt                DateTime
+  mode                 EventMode
+  venue                String?
+  onlineLink           String?
+  organizerName        String
+  contactEmail         String
+  contactPhone         String?
+  bannerUrl            String?
+  logoUrl              String?
+  status               EventStatus     @default(DRAFT)
+  registrationOpensAt  DateTime?
+  registrationClosesAt DateTime?
+  maxRegistrations     Int?
+  registrationsClosed  Boolean         @default(false)
+  takenDown            Boolean         @default(false)
+  theme                Json
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  pageSections         PageSection[]
+  formFields           FormField[]
+  ticketCategories     TicketCategory[]
+  registrations        Registration[]
+
+  @@index([organizationId, status])
+}
+
+model PageSection {
+  id        String      @id @default(cuid())
+  eventId   String
+  event     Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  type      SectionType
+  title     String
+  content   Json
+  position  Int
+  enabled   Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model FormField {
+  id          String    @id @default(cuid())
+  eventId     String
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  key         String
+  label       String
+  type        FieldType
+  required    Boolean
+  placeholder String?
+  options     Json?
+  validation  Json?
+  position    Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([eventId, key])
+}
+
+model TicketCategory {
+  id            String         @id @default(cuid())
+  eventId       String
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  quantity      Int
+  position      Int
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  registrations Registration[]
+}
+
+model Registration {
+  id               String             @id @default(cuid())
+  eventId          String
+  event            Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategoryId String
+  ticketCategory   TicketCategory     @relation(fields: [ticketCategoryId], references: [id], onDelete: Restrict)
+  registrationCode String             @unique
+  fullName         String
+  email            String
+  phone            String?
+  answers          Json
+  status           RegistrationStatus @default(CONFIRMED)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@unique([eventId, email])
+  @@index([eventId, createdAt])
+  @@index([ticketCategoryId])
+}
