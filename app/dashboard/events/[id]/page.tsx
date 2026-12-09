@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EventTickets } from "@/components/event-tickets";
+import { EventFormBuilder } from "@/components/event-form-builder";
 import { formatDateTime } from "@/src/lib/format";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -72,11 +73,15 @@ async function EventDetailContent({ params }: PageProps) {
         </Badge>
       </div>
 
-      <Tabs defaultValue="tickets">
+      <Tabs defaultValue="form">
         <TabsList>
+          <TabsTrigger value="form">Registration Form</TabsTrigger>
           <TabsTrigger value="tickets">Tickets</TabsTrigger>
           <TabsTrigger value="overview">Overview</TabsTrigger>
         </TabsList>
+        <TabsContent value="form" className="pt-4">
+          <EventFormBuilder eventId={event.id} />
+        </TabsContent>
         <TabsContent value="tickets" className="pt-4">
           <EventTickets eventId={event.id} />
         </TabsContent>
