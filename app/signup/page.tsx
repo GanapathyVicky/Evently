@@ -7,6 +7,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signupSchema, type SignupInput } from "@/src/lib/validators/auth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type SignupFields = SignupInput & { logo?: FileList };
 
@@ -60,54 +66,55 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-zinc-500">Evently</p>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-zinc-950">Create your organization</h1>
-        <p className="mt-2 text-sm text-zinc-600">Start hosting events and managing registrations.</p>
-
-        <form className="mt-8 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
-          <Field label="Organization name" error={errors.name?.message}>
-            <input {...register("name")} type="text" autoComplete="organization" className={inputClass(errors.name)} placeholder="Acme Events" />
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">Evently</p>
+          <CardTitle className="text-2xl">Create your organization</CardTitle>
+          <CardDescription>Start hosting events and managing registrations.</CardDescription>
+        </CardHeader>
+        <CardContent>
+        <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+          <Field label="Organization name" error={errors.name?.message} htmlFor="name">
+            <Input id="name" {...register("name")} type="text" autoComplete="organization" aria-invalid={!!errors.name} placeholder="Acme Events" />
           </Field>
 
-          <Field label="Email" error={errors.email?.message}>
-            <input {...register("email")} type="email" autoComplete="email" className={inputClass(errors.email)} placeholder="you@example.com" />
+          <Field label="Email" error={errors.email?.message} htmlFor="email">
+            <Input id="email" {...register("email")} type="email" autoComplete="email" aria-invalid={!!errors.email} placeholder="you@example.com" />
           </Field>
 
-          <Field label="Phone" error={errors.phone?.message}>
-            <input {...register("phone")} type="tel" autoComplete="tel" className={inputClass(errors.phone)} placeholder="+91 98765 43210" />
+          <Field label="Phone" error={errors.phone?.message} htmlFor="phone">
+            <Input id="phone" {...register("phone")} type="tel" autoComplete="tel" aria-invalid={!!errors.phone} placeholder="+91 98765 43210" />
           </Field>
 
-          <Field label="Password" error={errors.password?.message}>
+          <Field label="Password" error={errors.password?.message} htmlFor="password">
             <div className="relative">
-              <input
+              <Input
+                id="password"
                 {...register("password")}
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
-                className={inputClass(errors.password, "pr-16")}
+                aria-invalid={!!errors.password}
+                className="pr-16"
                 placeholder="At least 8 characters"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-600 hover:text-zinc-900"
-              >
+              <Button type="button" variant="ghost" size="xs" onClick={() => setShowPassword((v) => !v)} className="absolute right-1.5 top-1/2 -translate-y-1/2" aria-label={showPassword ? "Hide password" : "Show password"}>
                 {showPassword ? "Hide" : "Show"}
-              </button>
+              </Button>
             </div>
           </Field>
 
-          <Field label="Description (optional)" error={errors.description?.message}>
-            <textarea {...register("description")} rows={3} className={inputClass(errors.description)} placeholder="What does your organization do?" />
+          <Field label="Description (optional)" error={errors.description?.message} htmlFor="description">
+            <Textarea id="description" {...register("description")} rows={3} aria-invalid={!!errors.description} placeholder="What does your organization do?" />
           </Field>
 
-          <Field label="Logo (optional)" error={errors.logo?.message as string | undefined}>
-            <input
+          <Field label="Logo (optional)" error={errors.logo?.message as string | undefined} htmlFor="logo">
+            <Input
+              id="logo"
               {...logoRegister}
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              className="block w-full text-sm text-zinc-700 file:mr-4 file:rounded-full file:border-0 file:bg-zinc-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-zinc-900 hover:file:bg-zinc-200"
+              className="file:mr-4 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm file:font-medium"
               onChange={(e) => {
                 logoRegister.onChange(e);
                 const file = e.target.files?.[0];
@@ -115,44 +122,35 @@ export default function SignupPage() {
               }}
             />
             {logoPreview ? (
-              <Image src={logoPreview} alt="Logo preview" width={64} height={64} unoptimized className="mt-3 h-16 w-16 rounded-lg object-cover border border-zinc-200" />
+              <Image src={logoPreview} alt="Logo preview" width={64} height={64} unoptimized className="mt-3 h-16 w-16 rounded-lg object-cover border border-border" />
             ) : null}
           </Field>
 
-          {serverError ? <p className="text-sm text-red-600" role="alert">{serverError}</p> : null}
+          {serverError ? <Alert variant="destructive"><AlertDescription>{serverError}</AlertDescription></Alert> : null}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-zinc-900 px-6 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
             {isSubmitting ? "Creating account..." : "Create account"}
-          </button>
+          </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-zinc-600">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-zinc-900 underline underline-offset-4">
+          <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
             Log in
           </Link>
         </p>
-      </div>
+        </CardContent>
+      </Card>
     </main>
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({ label, error, htmlFor, children }: { label: string; error?: string; htmlFor?: string; children: React.ReactNode }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-zinc-800">{label}</span>
+    <div className="space-y-2">
+      <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {error ? <span className="mt-1.5 block text-sm text-red-600">{error}</span> : null}
-    </label>
+      {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
+    </div>
   );
-}
-
-function inputClass(error: unknown, extra = "") {
-  return `block w-full rounded-lg border px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 ${
-    error ? "border-red-400" : "border-zinc-300"
-  } ${extra}`;
 }

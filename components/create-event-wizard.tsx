@@ -388,7 +388,7 @@ function Field({ label, error, required, children }: { label: string; error?: st
         {label} {required ? <span className="text-destructive">*</span> : null}
       </Label>
       {children}
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
     </div>
   );
 }
@@ -441,7 +441,7 @@ function ImageUpload({
           />
         </label>
       )}
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
     </div>
   );
 }

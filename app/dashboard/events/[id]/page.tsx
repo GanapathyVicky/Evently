@@ -1,10 +1,12 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireOrg } from "@/src/lib/auth";
 import { prisma } from "@/src/lib/prisma";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { EventTickets } from "@/components/event-tickets";
 import { EventFormBuilder } from "@/components/event-form-builder";
 import { PageBuilder } from "@/components/page-builder";
@@ -63,10 +65,19 @@ async function EventDetailContent({ params }: PageProps) {
 
   return (
     <div className="space-y-6">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem><BreadcrumbLink render={<Link href="/dashboard" />}>Dashboard</BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem><BreadcrumbLink render={<Link href="/dashboard/events" />}>Events</BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem><BreadcrumbPage className="truncate max-w-[220px] sm:max-w-none">{event.name}</BreadcrumbPage></BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-medium text-primary">Event</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{event.name}</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl break-words">{event.name}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {formatDateTime(event.startAt)} to {formatDateTime(event.endAt)} ? {event.mode === "ONLINE" ? "Online" : event.venue || "Offline"}
           </p>
@@ -76,13 +87,13 @@ async function EventDetailContent({ params }: PageProps) {
         </Badge>
       </div>
 
-      <Tabs defaultValue="overview">
-        <TabsList className="flex-wrap h-auto">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="participants">Participants</TabsTrigger>
-          <TabsTrigger value="form">Registration Form</TabsTrigger>
-          <TabsTrigger value="page">Page Builder</TabsTrigger>
-          <TabsTrigger value="tickets">Tickets</TabsTrigger>
+      <Tabs defaultValue="overview" className="min-w-0">
+        <TabsList className="h-auto w-full max-w-full justify-start overflow-x-auto overflow-y-hidden p-1 [scrollbar-width:thin]">
+          <TabsTrigger value="overview" className="min-h-9 flex-none">Overview</TabsTrigger>
+          <TabsTrigger value="participants" className="min-h-9 flex-none">Participants</TabsTrigger>
+          <TabsTrigger value="form" className="min-h-9 flex-none">Registration Form</TabsTrigger>
+          <TabsTrigger value="page" className="min-h-9 flex-none">Page Builder</TabsTrigger>
+          <TabsTrigger value="tickets" className="min-h-9 flex-none">Tickets</TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="pt-4">
           <EventOverview eventId={event.id} />

@@ -23,11 +23,13 @@ export function EventsFilters({ currentStatus, currentSearch }: { currentStatus:
   return (
     <form className="flex flex-col gap-3 sm:flex-row" onSubmit={apply}>
       <div className="w-full sm:max-w-xs">
-        <Input name="search" placeholder="Search events..." value={search} onChange={(e) => setSearch(e.target.value)} />
+        <label htmlFor="events-search" className="sr-only">Search events</label>
+        <Input id="events-search" name="search" placeholder="Search events..." value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       <div className="w-full sm:w-44">
+        <label htmlFor="events-status" className="sr-only">Status</label>
         <Select value={status} onValueChange={(v) => setStatus(v ?? "ALL")}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="events-status" className="w-full" aria-label="Filter by status">
             <SelectValue placeholder="All statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -39,7 +41,7 @@ export function EventsFilters({ currentStatus, currentSearch }: { currentStatus:
           </SelectContent>
         </Select>
       </div>
-      <Button type="submit" variant="outline">Filter</Button>
+      <Button type="submit" variant="outline" className="sm:self-end">Filter</Button>
       {(currentSearch || (currentStatus && currentStatus !== "ALL")) ? (
         <Button type="button" variant="ghost" onClick={() => { setSearch(""); setStatus("ALL"); router.push("/dashboard/events"); }}>
           Clear

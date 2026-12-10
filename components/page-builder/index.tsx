@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Monitor, Tablet, Smartphone, ExternalLink, Plus, ChevronUp, ChevronDown, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -83,9 +84,9 @@ const previewAvailability = {
 
 export function PageBuilder({ eventId }: { eventId: string }) {
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<PageData | null>(null);
   const [theme, setTheme] = useState<EventTheme>(parseEventTheme({}));
   const [bannerUrl, setBannerUrl] = useState<string>("");
@@ -94,14 +95,18 @@ export function PageBuilder({ eventId }: { eventId: string }) {
   const [previewWidth, setPreviewWidth] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [mobileTab, setMobileTab] = useState("edit");
 
+  const [reload, setReload] = useState(0);
+
   useEffect(() => {
-    const run = async () => {
+    let cancelled = false;
+    (async () => {
       setLoading(true);
-      setError(null);
+      setLoadError(null);
       try {
         const res = await fetch(`/api/events/${eventId}/page`, { cache: "no-store" });
         const body = await res.json().catch(() => null);
-        if (!res.ok) { setError(body?.error?.message ?? "Failed to load page builder"); return; }
+        if (cancelled) return;
+        if (!res.ok) { setLoadError(body?.error?.message ?? "Failed to load page builder"); return; }
         const next = body?.data as PageData;
         setData(next);
         setTheme(parseEventTheme(next.theme));
@@ -109,12 +114,14 @@ export function PageBuilder({ eventId }: { eventId: string }) {
         const built = toBuilderSections(next.sections ?? []);
         setSections(built);
         setSavedSnapshot(JSON.stringify({ theme: parseEventTheme(next.theme), bannerUrl: next.event.bannerUrl ?? "", sections: built.map(stripClient) }));
+      } catch {
+        if (!cancelled) setLoadError("Failed to load page builder");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
-    };
-    void run();
-  }, [eventId]);
+    })();
+    return () => { cancelled = true; };
+  }, [eventId, reload]);
 
   function stripClient(s: BuilderSection) {
     const { clientId, ...rest } = s;
@@ -220,7 +227,15 @@ export function PageBuilder({ eventId }: { eventId: string }) {
   }
 
   if (loading) return <div className="space-y-4"><Skeleton className="h-10 w-56" /><Skeleton className="h-[520px] rounded-xl" /></div>;
-  if (error || !data) return <p className="text-sm text-destructive" role="alert">{error ?? "Failed to load page builder"}</p>;
+  if (loadError || !data) return (
+    <Alert variant="destructive">
+      <AlertTitle>Could not load page builder</AlertTitle>
+      <AlertDescription>
+        <p>{loadError ?? "Failed to load page builder"}</p>
+        <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setReload((n) => n + 1)}>Try again</Button>
+      </AlertDescription>
+    </Alert>
+  );
 
   const previewEvent = {
     ...data.event,

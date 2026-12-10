@@ -6,6 +6,9 @@ import { FormRenderer } from "@/src/components/form-renderer";
 import type { FormFieldDefinition } from "@/src/lib/validators/dynamic-form";
 import type { EventAvailability } from "@/src/services/availability";
 import { cn } from "@/lib/utils";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const STATE_MESSAGES: Record<EventAvailability["state"], string> = {
   NOT_PUBLISHED: "This event is not published yet.",
@@ -77,32 +80,29 @@ export function PublicRegistration({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
       <div className="space-y-4">
-        <div
-          className={cn(
-            "rounded-2xl border px-4 py-3 text-sm font-medium",
-            availability.state === "OPEN"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-              : availability.state === "NOT_STARTED"
-                ? "border-amber-200 bg-amber-50 text-amber-900"
-                : "border-border bg-muted/40 text-muted-foreground",
-          )}
-          role="status"
-        >
-          {STATE_MESSAGES[availability.state]}
-        </div>
+        <Alert className={cn(
+          availability.state === "OPEN"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+            : availability.state === "NOT_STARTED"
+              ? "border-amber-200 bg-amber-50 text-amber-900"
+              : ""
+        )}>
+          <AlertDescription>{STATE_MESSAGES[availability.state]}</AlertDescription>
+        </Alert>
 
-        <div className="rounded-2xl border bg-card p-5">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-sm font-semibold text-foreground">Ticket category</h3>
-              <p className="mt-1 text-xs text-muted-foreground">Choose one category. Sold-out categories are disabled.</p>
+        <Card className="gap-0 py-0">
+          <CardHeader className="border-b px-5 py-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <CardTitle className="text-sm">Ticket category</CardTitle>
+                <p className="mt-1 text-xs text-muted-foreground">Choose one category. Sold-out categories are disabled.</p>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {availability.overallRemaining} seat{availability.overallRemaining === 1 ? "" : "s"} left
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {availability.overallRemaining} seat{availability.overallRemaining === 1 ? "" : "s"} left
-            </p>
-          </div>
-
-          <div className="mt-4 space-y-3">
+          </CardHeader>
+          <CardContent className="space-y-3 px-5 py-4">
             {availability.categories.length === 0 ? (
               <p className="text-sm text-muted-foreground">No ticket categories available.</p>
             ) : (
@@ -135,15 +135,15 @@ export function PublicRegistration({
                         </p>
                       </div>
                     </div>
-                    <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium", soldOut ? "bg-muted text-muted-foreground" : "bg-emerald-50 text-emerald-800")}>
+                    <Badge variant={soldOut ? "secondary" : "outline"} className={cn(!soldOut && "border-emerald-200 bg-emerald-50 text-emerald-800")}>
                       {soldOut ? "Unavailable" : "Available"}
-                    </span>
+                    </Badge>
                   </label>
                 );
               })
             )}
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         <p className="text-xs text-muted-foreground">
           Total registered: {availability.totalRegistered}
@@ -151,19 +151,20 @@ export function PublicRegistration({
         </p>
       </div>
 
-      <div className="rounded-2xl border bg-card p-5 sm:p-6">
+      <Card className="py-0 gap-0">
+        <CardContent className="p-5 sm:p-6">
         <div className="mb-5">
           <h3 className="text-base font-semibold text-foreground">Your details</h3>
           <p className="mt-1 text-sm text-muted-foreground">Fill in the form to confirm your registration.</p>
         </div>
 
         {!isOpen ? (
-          <div className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground" role="status">
-            {STATE_MESSAGES[availability.state]} The registration form is disabled.
-          </div>
+          <Alert className="mb-4">
+            <AlertDescription>{STATE_MESSAGES[availability.state]} The registration form is disabled.</AlertDescription>
+          </Alert>
         ) : null}
 
-        {formError ? <p className="mb-4 text-sm text-destructive" role="alert">{formError}</p> : null}
+        {formError ? <Alert variant="destructive" className="mb-4"><AlertDescription>{formError}</AlertDescription></Alert> : null}
 
         <FormRenderer
           key={selectedCategoryId}
@@ -172,7 +173,8 @@ export function PublicRegistration({
           onSubmit={handleSubmit}
           disabled={!canSubmit}
         />
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

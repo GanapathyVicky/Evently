@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/empty-state";
 import { formatDateTime } from "@/src/lib/format";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 type Participant = {
   id: string; registrationCode: string; fullName: string; email: string; phone: string | null;
@@ -32,6 +33,7 @@ export function EventParticipants({ eventId }: { eventId: string }) {
   const [to, setTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
   const [fields, setFields] = useState<Field[]>([]);
   const [selected, setSelected] = useState<Detail | null>(null);
@@ -60,6 +62,7 @@ export function EventParticipants({ eventId }: { eventId: string }) {
   }, [eventId]);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       setLoading(true); setError(null);
       try {
@@ -72,13 +75,17 @@ export function EventParticipants({ eventId }: { eventId: string }) {
         sp.set("pageSize", "20");
         const res = await fetch(`/api/events/${eventId}/participants?${sp.toString()}`, { cache: "no-store" });
         const body = await res.json().catch(() => null);
+        if (cancelled) return;
         if (!res.ok) { setError(body?.error?.message ?? "Failed to load participants"); return; }
         setItems(body?.data?.items ?? []);
         setTotal(body?.data?.total ?? 0);
         setTotalPages(body?.data?.totalPages ?? 1);
-      } finally { setLoading(false); }
+      } catch {
+        if (!cancelled) setError("Failed to load participants");
+      } finally { if (!cancelled) setLoading(false); }
     })();
-  }, [eventId, debouncedSearch, categoryId, from, to, page]);
+    return () => { cancelled = true; };
+  }, [eventId, debouncedSearch, categoryId, from, to, page, reload]);
 
   async function openDetail(id: string) {
     setDrawerOpen(true); setDetailLoading(true); setSelected(null);
@@ -139,7 +146,15 @@ export function EventParticipants({ eventId }: { eventId: string }) {
           </div>
         </div>
 
-        {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : null}
+        {error ? (
+          <Alert variant="destructive">
+            <AlertTitle>Could not load participants</AlertTitle>
+            <AlertDescription>
+              <p>{error}</p>
+              <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setReload((n) => n + 1)}>Try again</Button>
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
         {loading ? (
           <div className="space-y-2">{Array.from({length:5}).map((_,i)=><Skeleton key={i} className="h-12 w-full" />)}</div>
@@ -147,7 +162,25 @@ export function EventParticipants({ eventId }: { eventId: string }) {
           <EmptyState title="No participants yet" description={debouncedSearch || categoryId !== "all" || from || to ? "No registrations match your filters." : "When people register for this event, they will appear here."} />
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="space-y-3 md:hidden">
+              {items.map((p) => (
+                <button key={p.id} type="button" className="w-full rounded-lg border p-4 text-left transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => void openDetail(p.id)}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-foreground truncate">{p.fullName}</p>
+                      <p className="mt-1 text-sm text-muted-foreground break-words">{p.email}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground">{p.ticketCategory.name}</span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                    <p><span className="block text-[11px] uppercase tracking-wide">Phone</span>{p.phone || "?"}</p>
+                    <p><span className="block text-[11px] uppercase tracking-wide">Date</span>{formatDateTime(p.createdAt)}</p>
+                  </div>
+                  <p className="mt-2 font-mono text-[11px] text-muted-foreground">{p.registrationCode}</p>
+                </button>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -161,7 +194,7 @@ export function EventParticipants({ eventId }: { eventId: string }) {
                 </TableHeader>
                 <TableBody>
                   {items.map((p) => (
-                    <TableRow key={p.id} className="cursor-pointer" onClick={() => void openDetail(p.id)}>
+                    <TableRow key={p.id} className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} onClick={() => void openDetail(p.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); void openDetail(p.id); } }}>
                       <TableCell className="font-medium">{p.fullName}</TableCell>
                       <TableCell>{p.email}</TableCell>
                       <TableCell>{p.phone || "?"}</TableCell>
