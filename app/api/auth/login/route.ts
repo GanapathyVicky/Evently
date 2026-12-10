@@ -2,13 +2,15 @@
 import { prisma } from "@/src/lib/prisma";
 import { loginSchema } from "@/src/lib/validators/auth";
 import { setSessionCookie, verifyPassword } from "@/src/lib/auth";
-import { fail, handleApiError, ok } from "@/src/lib/api";
+import { fail, handleApiError, ok, readJsonBody } from "@/src/lib/api";
 
 const INVALID_CREDENTIALS = "Invalid email or password";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const parsedBody = await readJsonBody(request);
+    if ("error" in parsedBody) return parsedBody.error;
+    const body = parsedBody.data;
     const data = loginSchema.parse(body);
 
     const org = await prisma.organization.findUnique({

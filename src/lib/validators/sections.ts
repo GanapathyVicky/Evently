@@ -3,6 +3,11 @@ import { z } from "zod";
 export const SECTION_TYPES = ["ABOUT", "SCHEDULE", "SPEAKERS", "SPONSORS", "VENUE", "FAQ", "CONTACT"] as const;
 export type SectionTypeValue = (typeof SECTION_TYPES)[number];
 
+const httpUrl = z.string().trim().url().refine((v) => {
+  try { const p = new URL(v).protocol; return p === "http:" || p === "https:"; } catch { return false; }
+}, "URL must start with http:// or https://");
+const optionalHttpUrl = httpUrl.optional().or(z.literal("")).default("");
+
 export const aboutContentSchema = z.object({
   body: z.string().max(10000).default(""),
   highlights: z.array(z.string().trim().min(1).max(200)).max(20).default([]),
@@ -24,7 +29,7 @@ export const speakerItemSchema = z.object({
   name: z.string().trim().min(1).max(120),
   role: z.string().trim().max(120).optional().default(""),
   bio: z.string().trim().max(1000).optional().default(""),
-  photoUrl: z.string().trim().url().optional().or(z.literal("")).default(""),
+  photoUrl: optionalHttpUrl,
 });
 export const speakersContentSchema = z.object({
   items: z.array(speakerItemSchema).max(100).default([]),
@@ -33,8 +38,8 @@ export type SpeakersContent = z.infer<typeof speakersContentSchema>;
 
 export const sponsorItemSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  logoUrl: z.string().trim().url().optional().or(z.literal("")).default(""),
-  website: z.string().trim().url().optional().or(z.literal("")).default(""),
+  logoUrl: optionalHttpUrl,
+  website: optionalHttpUrl,
   tier: z.string().trim().max(60).optional().default("Sponsor"),
 });
 export const sponsorsContentSchema = z.object({
@@ -44,9 +49,9 @@ export type SponsorsContent = z.infer<typeof sponsorsContentSchema>;
 
 export const venueContentSchema = z.object({
   address: z.string().trim().max(500).optional().default(""),
-  mapLink: z.string().trim().url().optional().or(z.literal("")).default(""),
+  mapLink: optionalHttpUrl,
   note: z.string().trim().max(1000).optional().default(""),
-  onlineLink: z.string().trim().url().optional().or(z.literal("")).default(""),
+  onlineLink: optionalHttpUrl,
 });
 export type VenueContent = z.infer<typeof venueContentSchema>;
 
@@ -63,10 +68,10 @@ export const contactContentSchema = z.object({
   name: z.string().trim().max(120).optional().default(""),
   email: z.string().trim().email().optional().or(z.literal("")).default(""),
   phone: z.string().trim().max(40).optional().default(""),
-  website: z.string().trim().url().optional().or(z.literal("")).default(""),
-  instagram: z.string().trim().url().optional().or(z.literal("")).default(""),
-  x: z.string().trim().url().optional().or(z.literal("")).default(""),
-  linkedin: z.string().trim().url().optional().or(z.literal("")).default(""),
+  website: optionalHttpUrl,
+  instagram: optionalHttpUrl,
+  x: optionalHttpUrl,
+  linkedin: optionalHttpUrl,
 });
 export type ContactContent = z.infer<typeof contactContentSchema>;
 

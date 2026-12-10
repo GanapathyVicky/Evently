@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { SECTION_TYPES, sectionContentSchemas, eventThemeSchema } from "@/src/lib/validators/sections";
 
+const httpUrl = z.string().trim().url().refine((v) => { try { const p=new URL(v).protocol; return p==="http:"||p==="https:"; } catch { return false; } }, "URL must start with http:// or https://");
+
 const MAX_SECTION_ITEMS = 30;
 const MAX_SECTIONS = 40;
 
@@ -15,6 +17,7 @@ const sectionInputSchema = z.object({
 
 export const pageBuilderPutSchema = z.object({
   theme: eventThemeSchema,
+  bannerUrl: httpUrl.nullable().optional().or(z.literal("")),
   sections: z.array(sectionInputSchema).max(MAX_SECTIONS),
 }).superRefine((data, ctx) => {
   const aboutCount = data.sections.filter((s) => s.type === "ABOUT").length;

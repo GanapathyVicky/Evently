@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { requireOrg } from "@/src/lib/auth";
-import { fail, handleApiError, ok } from "@/src/lib/api";
+import { fail, handleApiError, ok, readJsonBody } from "@/src/lib/api";
 import { ticketCategorySchema } from "@/src/lib/validators/tickets";
 import { createTicketCategory, listTicketCategoriesForEvent } from "@/src/services/tickets";
 import { getAvailability } from "@/src/services/availability";
@@ -24,7 +24,9 @@ export async function POST(request: NextRequest, context: RouteContext) {
   try {
     const org = await requireOrg();
     const { id } = await context.params;
-    const body = await request.json();
+    const parsedBody = await readJsonBody(request);
+    if ("error" in parsedBody) return parsedBody.error;
+    const body = parsedBody.data;
     const input = ticketCategorySchema.parse(body);
     const result = await createTicketCategory(org.id, id, {
       name: input.name,

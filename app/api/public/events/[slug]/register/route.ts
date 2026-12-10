@@ -61,9 +61,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return fail("Too many registration attempts. Please try again later.", 429, undefined);
   }
 
+  const contentLength = request.headers.get("content-length");
+  if (contentLength && Number(contentLength) > 64 * 1024) return fail("Request body is too large", 413);
+  const rawText = await request.text();
+  if (new TextEncoder().encode(rawText).length > 64 * 1024) return fail("Request body is too large", 413);
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
     return fail("Invalid JSON body", 400);
   }
@@ -102,7 +106,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
           },
         },
       });
-      if (!event || event.takenDown) {
+      if (!event || event.takenDown || event.status === "DRAFT") {
         return { error: { status: 404 as const, message: "Event not found" } };
       }
 

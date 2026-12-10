@@ -23,6 +23,20 @@ import { SponsorsSection } from "./sections/sponsors";
 import { VenueSection } from "./sections/venue";
 import { FaqSection } from "./sections/faq";
 import { ContactSection } from "./sections/contact";
+import { parseSectionContent } from "@/src/lib/validators/sections";
+function safeHref(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const p = new URL(url);
+    return p.protocol === "http:" || p.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+function safeImgSrc(url: string | null | undefined): string | null {
+  return safeHref(url);
+}
+
 
 const FONT_FAMILIES: Record<string, string> = {
   Inter: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
@@ -35,13 +49,16 @@ function resolveFont(fontFamily: string) {
   return FONT_FAMILIES[fontFamily] ?? FONT_FAMILIES.Inter;
 }
 
-function renderSection(section: PageSectionRecord) {
+function renderSection(section: PageSectionRecord, event: RenderEvent) {
   switch (section.type) {
     case "ABOUT": return <AboutSection key={section.id} section={section} />;
     case "SCHEDULE": return <ScheduleSection key={section.id} section={section} />;
     case "SPEAKERS": return <SpeakersSection key={section.id} section={section} />;
     case "SPONSORS": return <SponsorsSection key={section.id} section={section} />;
-    case "VENUE": return <VenueSection key={section.id} section={section} />;
+    case "VENUE": {
+      const c = parseSectionContent("VENUE", section.content);
+      return <VenueSection key={section.id} content={c} isOnline={event.mode === "ONLINE"} venue={event.venue} onlineLink={event.onlineLink} />;
+    }
     case "FAQ": return <FaqSection key={section.id} section={section} />;
     case "CONTACT": return <ContactSection key={section.id} section={section} />;
     default: return null;
@@ -75,8 +92,8 @@ function ModernTemplate({ event, sections, theme, registrationSlot }: PageRender
       <header className="border-b bg-card/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            {event.logoUrl ? (
-              <img src={event.logoUrl} alt={`${event.name} logo`} className="h-10 w-10 rounded-lg object-cover ring-1 ring-border" />
+            {safeImgSrc(event.logoUrl) ? (
+              <img src={safeImgSrc(event.logoUrl)!} alt={`${event.name} logo`} className="h-10 w-10 rounded-lg object-cover ring-1 ring-border" />
             ) : (
               <div className="flex h-10 w-10 items-center justify-center rounded-lg text-sm font-bold text-white" style={{ backgroundColor: primary }}>
                 {event.name.slice(0, 1).toUpperCase()}
@@ -94,9 +111,9 @@ function ModernTemplate({ event, sections, theme, registrationSlot }: PageRender
       </header>
 
       <section className="relative overflow-hidden border-b">
-        {event.bannerUrl ? (
+        {safeImgSrc(event.bannerUrl) ? (
           <div className="absolute inset-0">
-            <img src={event.bannerUrl} alt="" className="h-full w-full object-cover" />
+            <img src={safeImgSrc(event.bannerUrl)!} alt="" className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(15,23,42,0.45),rgba(15,23,42,0.72))]" />
           </div>
         ) : (
@@ -133,7 +150,7 @@ function ModernTemplate({ event, sections, theme, registrationSlot }: PageRender
         </div>
       </section>
 
-      {enabledSections.map((section) => renderSection(section as PageSectionRecord))}
+      {enabledSections.map((section) => renderSection(section as PageSectionRecord, event))}
 
       <section id="register" className="border-t border-border/70 bg-muted/20 py-12 sm:py-16 scroll-mt-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">

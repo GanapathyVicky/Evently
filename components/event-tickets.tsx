@@ -265,68 +265,133 @@ export function EventTickets({ eventId }: { eventId: string }) {
               action={<Button onClick={() => setAdding(true)}>Add category</Button>}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead className="border-b text-muted-foreground">
-                  <tr>
-                    <th className="py-3 pr-4 font-medium">Category</th>
-                    <th className="py-3 pr-4 font-medium">Quantity</th>
-                    <th className="py-3 pr-4 font-medium">Registered</th>
-                    <th className="py-3 pr-4 font-medium">Remaining</th>
-                    <th className="py-3 font-medium">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {categories.map((cat) => {
-                    const registered = cat._count.registrations;
-                    const remaining = Math.max(cat.quantity - registered, 0);
-                    const editing = editingId === cat.id;
-                    return (
-                      <tr key={cat.id} className="align-top">
-                        <td className="py-3 pr-4">
-                          {editing ? (
-                            <div className="space-y-2">
-                              <Input value={editDraft.name} onChange={(e) => setEditDraft((p) => ({ ...p, name: e.target.value }))} />
-                              <Input value={editDraft.description} onChange={(e) => setEditDraft((p) => ({ ...p, description: e.target.value }))} placeholder="Description (optional)" />
-                            </div>
-                          ) : (
-                            <div>
+            <>
+              <div className="space-y-3 md:hidden">
+                {categories.map((cat) => {
+                  const registered = cat._count.registrations;
+                  const remaining = Math.max(cat.quantity - registered, 0);
+                  const editing = editingId === cat.id;
+                  return (
+                    <div key={cat.id} className="rounded-lg border p-4">
+                      {editing ? (
+                        <div className="space-y-3">
+                          <div className="space-y-2">
+                            <Label htmlFor={`cat-name-${cat.id}`}>Name</Label>
+                            <Input id={`cat-name-${cat.id}`} value={editDraft.name} onChange={(e) => setEditDraft((p) => ({ ...p, name: e.target.value }))} />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor={`cat-desc-${cat.id}`}>Description (optional)</Label>
+                            <Input id={`cat-desc-${cat.id}`} value={editDraft.description} onChange={(e) => setEditDraft((p) => ({ ...p, description: e.target.value }))} placeholder="Short description" />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor={`cat-qty-${cat.id}`}>Quantity</Label>
+                            <Input id={`cat-qty-${cat.id}`} type="number" min={0} value={editDraft.quantity} onChange={(e) => setEditDraft((p) => ({ ...p, quantity: e.target.value }))} />
+                          </div>
+                          {editError ? <p className="text-sm text-destructive" role="alert">{editError}</p> : null}
+                          <div className="flex flex-wrap gap-2">
+                            <Button size="sm" onClick={() => saveEdit(cat.id)} disabled={savingEdit}>{savingEdit ? "Saving..." : "Save"}</Button>
+                            <Button size="sm" variant="outline" onClick={() => { setEditingId(null); setEditError(null); }} disabled={savingEdit}>Cancel</Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
                               <p className="font-medium text-foreground">{cat.name}</p>
-                              {cat.description ? <p className="mt-1 text-xs text-muted-foreground">{cat.description}</p> : null}
+                              {cat.description ? <p className="mt-1 text-sm text-muted-foreground">{cat.description}</p> : null}
                             </div>
-                          )}
-                        </td>
-                        <td className="py-3 pr-4">
-                          {editing ? (
-                            <Input type="number" min={0} className="w-28" value={editDraft.quantity} onChange={(e) => setEditDraft((p) => ({ ...p, quantity: e.target.value }))} />
-                          ) : (
-                            cat.quantity
-                          )}
-                        </td>
-                        <td className="py-3 pr-4">{registered}</td>
-                        <td className="py-3 pr-4">{remaining}</td>
-                        <td className="py-3">
-                          {editing ? (
-                            <div className="flex flex-wrap gap-2">
-                              <Button size="sm" onClick={() => saveEdit(cat.id)} disabled={savingEdit}>{savingEdit ? "Saving..." : "Save"}</Button>
-                              <Button size="sm" variant="outline" onClick={() => { setEditingId(null); setEditError(null); }} disabled={savingEdit}>Cancel</Button>
+                            <Badge variant="outline" className="shrink-0">{remaining} left</Badge>
+                          </div>
+                          <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
+                            <div className="rounded-md bg-muted/40 px-3 py-2">
+                              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Total</p>
+                              <p className="mt-1 font-medium text-foreground">{cat.quantity}</p>
                             </div>
-                          ) : (
-                            <div className="flex flex-wrap gap-2">
-                              <Button size="sm" variant="outline" onClick={() => startEdit(cat)}>Edit</Button>
-                              <Button size="sm" variant="ghost" onClick={() => removeCategory(cat.id)} disabled={registered > 0} title={registered > 0 ? "Cannot delete a category with registrations" : "Delete category"}>
-                                Delete
-                              </Button>
+                            <div className="rounded-md bg-muted/40 px-3 py-2">
+                              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Registered</p>
+                              <p className="mt-1 font-medium text-foreground">{registered}</p>
                             </div>
-                          )}
-                          {editing && editError ? <p className="mt-2 text-xs text-destructive">{editError}</p> : null}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                            <div className="rounded-md bg-muted/40 px-3 py-2">
+                              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Remaining</p>
+                              <p className="mt-1 font-medium text-foreground">{remaining}</p>
+                            </div>
+                          </div>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <Button size="sm" variant="outline" onClick={() => startEdit(cat)}>Edit</Button>
+                            <Button size="sm" variant="ghost" onClick={() => removeCategory(cat.id)} disabled={registered > 0} title={registered > 0 ? "Cannot delete a category with registrations" : "Delete category"}>
+                              Delete
+                            </Button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="min-w-full text-left text-sm">
+                  <thead className="border-b text-muted-foreground">
+                    <tr>
+                      <th className="py-3 pr-4 font-medium">Category</th>
+                      <th className="py-3 pr-4 font-medium">Quantity</th>
+                      <th className="py-3 pr-4 font-medium">Registered</th>
+                      <th className="py-3 pr-4 font-medium">Remaining</th>
+                      <th className="py-3 font-medium">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {categories.map((cat) => {
+                      const registered = cat._count.registrations;
+                      const remaining = Math.max(cat.quantity - registered, 0);
+                      const editing = editingId === cat.id;
+                      return (
+                        <tr key={cat.id} className="align-top">
+                          <td className="py-3 pr-4">
+                            {editing ? (
+                              <div className="space-y-2">
+                                <Input value={editDraft.name} onChange={(e) => setEditDraft((p) => ({ ...p, name: e.target.value }))} aria-label="Category name" />
+                                <Input value={editDraft.description} onChange={(e) => setEditDraft((p) => ({ ...p, description: e.target.value }))} placeholder="Description (optional)" aria-label="Category description" />
+                              </div>
+                            ) : (
+                              <div>
+                                <p className="font-medium text-foreground">{cat.name}</p>
+                                {cat.description ? <p className="mt-1 text-xs text-muted-foreground">{cat.description}</p> : null}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 pr-4">
+                            {editing ? (
+                              <Input type="number" min={0} className="w-28" value={editDraft.quantity} onChange={(e) => setEditDraft((p) => ({ ...p, quantity: e.target.value }))} aria-label="Category quantity" />
+                            ) : (
+                              cat.quantity
+                            )}
+                          </td>
+                          <td className="py-3 pr-4">{registered}</td>
+                          <td className="py-3 pr-4">{remaining}</td>
+                          <td className="py-3">
+                            {editing ? (
+                              <div className="flex flex-wrap gap-2">
+                                <Button size="sm" onClick={() => saveEdit(cat.id)} disabled={savingEdit}>{savingEdit ? "Saving..." : "Save"}</Button>
+                                <Button size="sm" variant="outline" onClick={() => { setEditingId(null); setEditError(null); }} disabled={savingEdit}>Cancel</Button>
+                              </div>
+                            ) : (
+                              <div className="flex flex-wrap gap-2">
+                                <Button size="sm" variant="outline" onClick={() => startEdit(cat)}>Edit</Button>
+                                <Button size="sm" variant="ghost" onClick={() => removeCategory(cat.id)} disabled={registered > 0} title={registered > 0 ? "Cannot delete a category with registrations" : "Delete category"}>
+                                  Delete
+                                </Button>
+                              </div>
+                            )}
+                            {editing && editError ? <p className="mt-2 text-xs text-destructive" role="alert">{editError}</p> : null}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           {availability ? (

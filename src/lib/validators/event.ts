@@ -10,6 +10,9 @@ export const EVENT_CATEGORIES = [
 ] as const;
 
 const phonePattern = /^\+?[0-9\s\-()]{7,20}$/;
+const httpUrl = z.string().trim().url("Enter a valid URL").refine((v) => {
+  try { const p = new URL(v).protocol; return p === "http:" || p === "https:"; } catch { return false; }
+}, "URL must start with http:// or https://");
 
 export const createEventSchema = z
   .object({
@@ -20,12 +23,12 @@ export const createEventSchema = z
     endAt: z.string().datetime({ message: "End date and time is required" }),
     mode: z.enum(["ONLINE", "OFFLINE"], { message: "Select a mode" }),
     venue: z.string().trim().max(200).optional().or(z.literal("")),
-    onlineLink: z.string().trim().url("Enter a valid URL").optional().or(z.literal("")),
+    onlineLink: httpUrl.optional().or(z.literal("")),
     organizerName: z.string().trim().min(2, "Organizer name is required").max(100),
     contactEmail: z.string().trim().toLowerCase().email("Enter a valid contact email"),
     contactPhone: z.string().trim().regex(phonePattern, "Enter a valid contact phone"),
-    bannerUrl: z.string().trim().url().optional().or(z.literal("")),
-    logoUrl: z.string().trim().url().optional().or(z.literal("")),
+    bannerUrl: httpUrl.optional().or(z.literal("")),
+    logoUrl: httpUrl.optional().or(z.literal("")),
   })
   .superRefine((data, ctx) => {
     const start = new Date(data.startAt);

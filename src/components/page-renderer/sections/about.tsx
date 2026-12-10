@@ -1,13 +1,18 @@
 ﻿import type { ReactNode } from "react";
 import { parseSectionContent, type PageSectionRecord } from "@/src/lib/validators/sections";
 
-export function SectionShell({ section, children }: { section: PageSectionRecord; children: ReactNode }) {
+type SectionShellProps =
+  | { section: PageSectionRecord; title?: never; children: ReactNode }
+  | { title: string; section?: never; children: ReactNode };
+
+export function SectionShell({ section, title, children }: SectionShellProps) {
+  const heading = section?.title ?? title ?? "";
   return (
     <section className="border-t border-border/70 py-12 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--event-primary)]">Event details</p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{section.title}</h2>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{heading}</h2>
         </div>
         <div className="mt-8">{children}</div>
       </div>

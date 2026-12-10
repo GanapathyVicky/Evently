@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { requireOrg } from "@/src/lib/auth";
-import { fail, handleApiError, ok } from "@/src/lib/api";
+import { fail, handleApiError, ok, readJsonBody } from "@/src/lib/api";
 import { ticketCategorySchema } from "@/src/lib/validators/tickets";
 import { deleteTicketCategory, updateTicketCategory } from "@/src/services/tickets";
 
@@ -10,7 +10,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     const org = await requireOrg();
     const { id, ticketId } = await context.params;
-    const body = await request.json();
+    const parsedBody = await readJsonBody(request);
+    if ("error" in parsedBody) return parsedBody.error;
+    const body = parsedBody.data;
     const input = ticketCategorySchema.parse(body);
     const result = await updateTicketCategory(org.id, id, ticketId, {
       name: input.name,

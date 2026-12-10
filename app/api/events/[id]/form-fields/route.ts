@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { requireOrg } from "@/src/lib/auth";
-import { fail, handleApiError, ok } from "@/src/lib/api";
+import { fail, handleApiError, ok, readJsonBody } from "@/src/lib/api";
 import { formFieldsPutSchema } from "@/src/lib/validators/dynamic-form";
 import { getFormFieldsForOrg, replaceFormFieldsForOrg, validateFormFieldRules, normalizeFieldInput } from "@/src/services/form-fields";
 
@@ -22,7 +22,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   try {
     const org = await requireOrg();
     const { id } = await context.params;
-    const body = await request.json();
+    const parsedBody = await readJsonBody(request);
+    if ("error" in parsedBody) return parsedBody.error;
+    const body = parsedBody.data;
     const parsed = formFieldsPutSchema.parse(body);
     const normalized = parsed.fields.map((f, i) => normalizeFieldInput(f, i));
     const validation = validateFormFieldRules(normalized);

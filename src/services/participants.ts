@@ -116,7 +116,9 @@ export async function getEventStats(eventId: string, orgId: string) {
       name: true,
       slug: true,
       status: true,
+      endAt: true,
       maxRegistrations: true,
+      registrationsClosed: true,
       ticketCategories: {
         orderBy: { position: "asc" },
         select: {
@@ -126,6 +128,7 @@ export async function getEventStats(eventId: string, orgId: string) {
           _count: { select: { registrations: { where: { status: "CONFIRMED" } } } },
         },
       },
+      formFields: { select: { key: true, type: true } },
     },
   });
   if (!event) return null;
@@ -175,9 +178,12 @@ export async function getEventStats(eventId: string, orgId: string) {
     overallRemaining,
     maxRegistrations: event.maxRegistrations,
     status: event.status,
+    registrationsClosed: event.registrationsClosed,
+    endAt: event.endAt,
     eventName: event.name,
     eventSlug: event.slug,
     categories,
+    formFields: event.formFields,
     registrationsPerDay,
   };
 }

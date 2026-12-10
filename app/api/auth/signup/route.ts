@@ -6,8 +6,14 @@ import { hashPassword, setSessionCookie } from "@/src/lib/auth";
 import { uploadImage } from "@/src/lib/cloudinary";
 import { fail, handleApiError, ok } from "@/src/lib/api";
 
+const MAX_SIGNUP_BODY_BYTES = 3 * 1024 * 1024;
+
 export async function POST(request: NextRequest) {
   try {
+    const contentLength = request.headers.get("content-length");
+    if (contentLength && Number(contentLength) > MAX_SIGNUP_BODY_BYTES) {
+      return fail("Request body is too large", 413);
+    }
     const formData = await request.formData();
 
     const raw = {

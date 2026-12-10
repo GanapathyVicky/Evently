@@ -41,3 +41,22 @@ export function handleApiError(error: unknown) {
   }
   return fail("Internal server error", 500);
 }
+
+
+const DEFAULT_MAX_BODY_BYTES = 256 * 1024;
+
+export async function readJsonBody(request: Request, maxBytes = DEFAULT_MAX_BODY_BYTES) {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength && Number(contentLength) > maxBytes) {
+    return { error: fail("Request body is too large", 413) } as const;
+  }
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > maxBytes) {
+    return { error: fail("Request body is too large", 413) } as const;
+  }
+  try {
+    return { data: JSON.parse(text) as unknown } as const;
+  } catch {
+    return { error: fail("Invalid JSON body", 400) } as const;
+  }
+}

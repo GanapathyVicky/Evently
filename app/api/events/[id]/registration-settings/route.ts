@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { requireOrg } from "@/src/lib/auth";
-import { fail, handleApiError, ok } from "@/src/lib/api";
+import { fail, handleApiError, ok, readJsonBody } from "@/src/lib/api";
 import { registrationSettingsSchema } from "@/src/lib/validators/tickets";
 import { updateRegistrationSettings } from "@/src/services/tickets";
 
@@ -16,11 +16,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     const org = await requireOrg();
     const { id } = await context.params;
-    const body = await request.json();
+    const parsedBody = await readJsonBody(request);
+    if ("error" in parsedBody) return parsedBody.error;
+    const raw = (parsedBody.data && typeof parsedBody.data === "object" && !Array.isArray(parsedBody.data))
+      ? (parsedBody.data as Record<string, unknown>)
+      : {};
     const input = registrationSettingsSchema.parse({
-      registrationOpensAt: normalizeDate(body.registrationOpensAt),
-      registrationClosesAt: normalizeDate(body.registrationClosesAt),
-      maxRegistrations: body.maxRegistrations === "" || body.maxRegistrations === undefined ? null : body.maxRegistrations,
+      registrationOpensAt: normalizeDate(typeof raw.registrationOpensAt === "string" || raw.registrationOpensAt === null ? raw.registrationOpensAt : undefined),
+      registrationClosesAt: normalizeDate(typeof raw.registrationClosesAt === "string" || raw.registrationClosesAt === null ? raw.registrationClosesAt : undefined),
+      maxRegistrations: raw.maxRegistrations === "" || raw.maxRegistrations === undefined || raw.maxRegistrations === null ? null : raw.maxRegistrations,
     });
 
     const result = await updateRegistrationSettings(org.id, id, {
