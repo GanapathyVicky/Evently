@@ -1,4 +1,7 @@
-﻿import { prisma } from "@/src/lib/prisma";
+﻿import { Prisma } from "@prisma/client";
+import { prisma } from "@/src/lib/prisma";
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
 
 export type AvailabilityState =
   | "NOT_PUBLISHED"
@@ -25,8 +28,8 @@ export type EventAvailability = {
   state: AvailabilityState;
 };
 
-export async function getAvailability(eventId: string): Promise<EventAvailability | null> {
-  const event = await prisma.event.findUnique({
+export async function getAvailability(eventId: string, db: DbClient = prisma): Promise<EventAvailability | null> {
+  const event = await db.event.findUnique({
     where: { id: eventId },
     select: {
       id: true,

@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublicEventBySlug } from "@/src/services/public-events";
 import { getAvailability } from "@/src/services/availability";
-import { PageRenderer, RegistrationAvailability } from "@/src/components/page-renderer";
+import { PageRenderer } from "@/src/components/page-renderer";
 import { eventFontVariables } from "@/src/components/page-renderer/fonts";
 import { parseEventTheme, type PageSectionRecord } from "@/src/lib/validators/sections";
+import { PublicRegistration } from "@/src/components/page-renderer/public-registration";
+import type { FormFieldDefinition } from "@/src/lib/validators/dynamic-form";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -84,6 +86,15 @@ async function PublicEventContent({ params }: PageProps) {
 
   const availability = await getAvailability(event.id);
   const sections = event.pageSections as unknown as PageSectionRecord[];
+  const fields = event.formFields.map((f) => ({
+    key: f.key,
+    label: f.label,
+    type: f.type,
+    required: f.required,
+    placeholder: f.placeholder,
+    options: Array.isArray(f.options) ? (f.options as string[]) : null,
+    validation: (f.validation as FormFieldDefinition["validation"]) ?? null,
+  })) as FormFieldDefinition[];
 
   return (
     <div className={eventFontVariables}>
@@ -93,7 +104,7 @@ async function PublicEventContent({ params }: PageProps) {
         theme={event.theme}
         registrationSlot={
           availability ? (
-            <RegistrationAvailability availability={availability} />
+            <PublicRegistration slug={event.slug} availability={availability} fields={fields} />
           ) : (
             <div className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">Registration information is unavailable.</div>
           )

@@ -6,6 +6,7 @@ export async function getPublicEventBySlug(slug: string) {
     include: {
       organization: { select: { name: true, logoUrl: true } },
       pageSections: { orderBy: { position: "asc" } },
+      formFields: { orderBy: { position: "asc" } },
       ticketCategories: {
         orderBy: { position: "asc" },
         select: {
