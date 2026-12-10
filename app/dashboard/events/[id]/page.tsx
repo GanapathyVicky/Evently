@@ -8,6 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EventTickets } from "@/components/event-tickets";
 import { EventFormBuilder } from "@/components/event-form-builder";
 import { PageBuilder } from "@/components/page-builder";
+import { EventOverview } from "@/components/event-overview";
+import { EventParticipants } from "@/components/event-participants";
 import { formatDateTime } from "@/src/lib/format";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -66,7 +68,7 @@ async function EventDetailContent({ params }: PageProps) {
           <p className="text-sm font-medium text-primary">Event</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{event.name}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {formatDateTime(event.startAt)} to {formatDateTime(event.endAt)} · {event.mode === "ONLINE" ? "Online" : event.venue || "Offline"}
+            {formatDateTime(event.startAt)} to {formatDateTime(event.endAt)} ? {event.mode === "ONLINE" ? "Online" : event.venue || "Offline"}
           </p>
         </div>
         <Badge variant={event.status === "PUBLISHED" ? "default" : event.status === "CANCELLED" ? "destructive" : "secondary"}>
@@ -74,13 +76,20 @@ async function EventDetailContent({ params }: PageProps) {
         </Badge>
       </div>
 
-      <Tabs defaultValue="form">
+      <Tabs defaultValue="overview">
         <TabsList className="flex-wrap h-auto">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="participants">Participants</TabsTrigger>
           <TabsTrigger value="form">Registration Form</TabsTrigger>
           <TabsTrigger value="page">Page Builder</TabsTrigger>
           <TabsTrigger value="tickets">Tickets</TabsTrigger>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
         </TabsList>
+        <TabsContent value="overview" className="pt-4">
+          <EventOverview eventId={event.id} />
+        </TabsContent>
+        <TabsContent value="participants" className="pt-4">
+          <EventParticipants eventId={event.id} />
+        </TabsContent>
         <TabsContent value="form" className="pt-4">
           <EventFormBuilder eventId={event.id} />
         </TabsContent>
@@ -89,12 +98,6 @@ async function EventDetailContent({ params }: PageProps) {
         </TabsContent>
         <TabsContent value="tickets" className="pt-4">
           <EventTickets eventId={event.id} />
-        </TabsContent>
-        <TabsContent value="overview" className="pt-4">
-          <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
-            <p><span className="font-medium text-foreground">Mode:</span> {event.mode === "ONLINE" ? "Online" : "Offline"}</p>
-            <p className="mt-2"><span className="font-medium text-foreground">Location:</span> {event.mode === "ONLINE" ? event.onlineLink || "—" : event.venue || "—"}</p>
-          </div>
         </TabsContent>
       </Tabs>
     </div>

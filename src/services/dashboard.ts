@@ -22,7 +22,7 @@ export async function getDashboardStats(orgId: string) {
       },
     }),
     prisma.registration.count({
-      where: { event: { organizationId: orgId } },
+      where: { event: { organizationId: orgId }, status: "CONFIRMED" },
     }),
     prisma.event.findMany({
       where: {
@@ -59,7 +59,7 @@ export async function getDashboardStats(orgId: string) {
       },
     }),
     prisma.registration.findMany({
-      where: { event: { organizationId: orgId } },
+      where: { event: { organizationId: orgId }, status: "CONFIRMED" },
       orderBy: { createdAt: "desc" },
       take: 8,
       select: {
