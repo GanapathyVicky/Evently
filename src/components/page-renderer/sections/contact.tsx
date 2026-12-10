@@ -1,17 +1,17 @@
-import { parseSectionContent, type PageSectionRecord } from "@/src/lib/validators/sections";
+﻿import { parseSectionContent, type PageSectionRecord } from "@/src/lib/validators/sections";
 import { SectionShell } from "./about";
 
 function LinkRow({ label, value, href }: { label: string; value?: string; href?: string }) {
   if (!value) return null;
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
       {href ? (
-        <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined} className="mt-2 inline-block text-sm text-[var(--event-primary)] underline underline-offset-4">
+        <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined} className="mt-2 block break-words [overflow-wrap:anywhere] text-sm text-[var(--event-primary)] underline underline-offset-4">
           {value}
         </a>
       ) : (
-        <p className="mt-2 text-sm text-foreground">{value}</p>
+        <p className="mt-2 break-words [overflow-wrap:anywhere] text-sm text-foreground">{value}</p>
       )}
     </div>
   );
@@ -38,3 +38,4 @@ export function ContactSection({ section }: { section: PageSectionRecord }) {
     </SectionShell>
   );
 }
+

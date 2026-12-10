@@ -2,7 +2,20 @@
 import { CalendarDays, MapPin, Globe, Clock } from "lucide-react";
 import { formatDateTime } from "@/src/lib/format";
 import { parseEventTheme, type PageSectionRecord } from "@/src/lib/validators/sections";
-import type { PublicEvent } from "@/src/services/public-events";
+type RenderEvent = {
+  name: string;
+  description: string;
+  category: string;
+  startAt: Date | string;
+  endAt: Date | string;
+  mode: "ONLINE" | "OFFLINE";
+  venue: string | null;
+  onlineLink: string | null;
+  organizerName: string;
+  bannerUrl: string | null;
+  logoUrl: string | null;
+  organization: { name: string; logoUrl: string | null };
+};
 import { AboutSection } from "./sections/about";
 import { ScheduleSection } from "./sections/schedule";
 import { SpeakersSection } from "./sections/speakers";
@@ -36,7 +49,7 @@ function renderSection(section: PageSectionRecord) {
 }
 
 type PageRendererProps = {
-  event: PublicEvent;
+  event: RenderEvent;
   sections: PageSectionRecord[];
   theme: unknown;
   registrationSlot: ReactNode;
@@ -141,5 +154,17 @@ function ModernTemplate({ event, sections, theme, registrationSlot }: PageRender
       </footer>
     </div>
   );
+}
+
+
+const templates = {
+  modern: ModernTemplate,
+} as const;
+
+export function PageRenderer(props: PageRendererProps) {
+  const theme = parseEventTheme(props.theme);
+  const Template = templates.modern;
+  void theme.template;
+  return <Template {...props} />;
 }
 

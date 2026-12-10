@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EventTickets } from "@/components/event-tickets";
 import { EventFormBuilder } from "@/components/event-form-builder";
+import { PageBuilder } from "@/components/page-builder";
 import { formatDateTime } from "@/src/lib/format";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -74,13 +75,17 @@ async function EventDetailContent({ params }: PageProps) {
       </div>
 
       <Tabs defaultValue="form">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="form">Registration Form</TabsTrigger>
+          <TabsTrigger value="page">Page Builder</TabsTrigger>
           <TabsTrigger value="tickets">Tickets</TabsTrigger>
           <TabsTrigger value="overview">Overview</TabsTrigger>
         </TabsList>
         <TabsContent value="form" className="pt-4">
           <EventFormBuilder eventId={event.id} />
+        </TabsContent>
+        <TabsContent value="page" className="pt-4">
+          <PageBuilder eventId={event.id} />
         </TabsContent>
         <TabsContent value="tickets" className="pt-4">
           <EventTickets eventId={event.id} />
