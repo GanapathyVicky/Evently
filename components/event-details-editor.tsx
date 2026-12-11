@@ -100,7 +100,7 @@ export function EventDetailsEditor({ eventId, onSaved }: { eventId: string; onSa
   async function uploadImage(file: File) {
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/api/uploads", { method: "POST", body: fd });
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
     const body = await res.json().catch(() => null);
     if (!res.ok) throw new Error(body?.error?.message ?? "Image upload failed");
     return body.data.url as string;

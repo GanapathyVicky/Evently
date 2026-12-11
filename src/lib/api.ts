@@ -39,6 +39,7 @@ export function handleApiError(error: unknown) {
   if (error instanceof Error && imageErrors.has(error.message)) {
     return fail(error.message, 400, { file: [error.message], logo: [error.message] });
   }
+  console.error("API error", error);
   return fail("Internal server error", 500);
 }
 

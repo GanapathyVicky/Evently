@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 const phonePattern = /^\+?[0-9\s\-()]{7,20}$/;
 
@@ -20,7 +20,10 @@ export const signupSchema = z.object({
     .max(500, "Description must be 500 characters or less")
     .optional()
     .or(z.literal("")),
+  otp: z.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit code"),
 });
+
+export const signupOtpRequestSchema = signupSchema.omit({ otp: true });
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
@@ -28,4 +31,5 @@ export const loginSchema = z.object({
 });
 
 export type SignupInput = z.infer<typeof signupSchema>;
+export type SignupOtpRequestInput = z.infer<typeof signupOtpRequestSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

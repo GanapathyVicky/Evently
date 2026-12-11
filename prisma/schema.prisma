@@ -165,3 +165,14 @@ model Registration {
   @@index([eventId, createdAt])
   @@index([ticketCategoryId])
 }
+
+
+model SignupOtp {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

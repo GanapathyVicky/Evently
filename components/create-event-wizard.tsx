@@ -246,7 +246,7 @@ export function CreateEventWizard() {
           {step === 0 && (
             <>
               <Field label="Event name" error={errors.name} required>
-                <Input value={values.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Pune Tech Meetup" />
+                <Input value={values.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Tech Meetup" />
               </Field>
               <Field label="Category" error={errors.category} required>
                 <Select value={values.category} onValueChange={(v) => set("category", v ?? "")}>

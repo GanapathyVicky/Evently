@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -19,20 +19,60 @@ type SignupFields = SignupInput & { logo?: FileList };
 export default function SignupPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [otpMessage, setOtpMessage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [sendingOtp, setSendingOtp] = useState(false);
 
   const {
     register,
     handleSubmit,
     setError,
+    getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<SignupFields>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { name: "", email: "", phone: "", password: "", description: "" },
+    defaultValues: { name: "", email: "", phone: "", password: "", description: "", otp: "" },
   });
 
   const logoRegister = register("logo");
+
+  async function sendOtp() {
+    setServerError(null);
+    setOtpMessage(null);
+    const ok = await trigger(["name", "email", "phone", "password", "description"]);
+    if (!ok) return;
+    const values = getValues();
+    setSendingOtp(true);
+    try {
+      const res = await fetch("/api/auth/signup/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.name,
+          email: values.email,
+          phone: values.phone,
+          password: values.password,
+          description: values.description ?? "",
+        }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) {
+        const fields = body?.error?.fields as Record<string, string[]> | undefined;
+        if (fields) {
+          for (const [key, messages] of Object.entries(fields)) {
+            if (key in values) setError(key as keyof SignupFields, { message: messages[0] });
+          }
+        }
+        setServerError(body?.error?.message ?? "Could not send verification code");
+        return;
+      }
+      setOtpMessage("Verification code sent to your email. It expires in 10 minutes.");
+    } finally {
+      setSendingOtp(false);
+    }
+  }
 
   async function onSubmit(values: SignupFields) {
     setServerError(null);
@@ -42,6 +82,7 @@ export default function SignupPage() {
     formData.set("phone", values.phone);
     formData.set("password", values.password);
     formData.set("description", values.description ?? "");
+    formData.set("otp", values.otp);
     const file = values.logo?.[0];
     if (file) formData.set("logo", file);
 
@@ -126,10 +167,24 @@ export default function SignupPage() {
             ) : null}
           </Field>
 
+          <div className="space-y-2 rounded-lg border p-3">
+            <div className="flex items-end gap-2">
+              <div className="flex-1 space-y-2">
+                <Label htmlFor="otp">Email verification code</Label>
+                <Input id="otp" {...register("otp")} inputMode="numeric" autoComplete="one-time-code" aria-invalid={!!errors.otp} placeholder="6-digit code" maxLength={6} />
+              </div>
+              <Button type="button" variant="outline" onClick={() => void sendOtp()} disabled={sendingOtp || isSubmitting}>
+                {sendingOtp ? "Sending..." : "Send code"}
+              </Button>
+            </div>
+            {errors.otp?.message ? <p className="text-sm text-destructive" role="alert">{errors.otp.message}</p> : null}
+            {otpMessage ? <p className="text-sm text-muted-foreground">{otpMessage}</p> : null}
+          </div>
+
           {serverError ? <Alert variant="destructive"><AlertDescription>{serverError}</AlertDescription></Alert> : null}
 
           <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
-            {isSubmitting ? "Creating account..." : "Create account"}
+            {isSubmitting ? "Creating account..." : "Verify & create account"}
           </Button>
         </form>
 

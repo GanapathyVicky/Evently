@@ -104,3 +104,34 @@ export async function sendRegistrationConfirmation(input: ConfirmationEmailInput
     html,
   });
 }
+
+export async function sendSignupOtpEmail(to: string, code: string) {
+  const safeCode = escapeHtml(code);
+  const subject = "Your Evently verification code";
+  const text = [
+    "Your Evently verification code is:",
+    code,
+    "",
+    "This code expires in 10 minutes.",
+    "If you did not request this, you can ignore this email.",
+  ].join("\n");
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;padding:0;background:#f6f7f8;font-family:Arial,sans-serif;color:#1f2937;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+          <tr><td style="padding:28px;">
+            <p style="margin:0 0 10px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#0f766e;font-weight:700;">Verify your email</p>
+            <h1 style="margin:0;font-size:26px;line-height:1.2;color:#111827;">Evently verification code</h1>
+            <p style="margin:14px 0 18px;font-size:15px;line-height:1.7;color:#4b5563;">Use this code to finish creating your organization account.</p>
+            <div style="display:inline-block;padding:14px 18px;border-radius:10px;background:#f3f4f6;border:1px solid #e5e7eb;font-size:28px;font-weight:700;letter-spacing:0.18em;color:#111827;">${safeCode}</div>
+            <p style="margin:18px 0 0;font-size:13px;line-height:1.7;color:#6b7280;">This code expires in 10 minutes. If you did not request this, you can ignore this email.</p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>`;
+  await getTransporter().sendMail({ from: env.EMAIL_FROM, to, subject, text, html });
+}

@@ -46,7 +46,9 @@ function NavLinks({ pathname, onNavigate, collapsed = false }: { pathname: strin
         const active =
           item.href === "/dashboard"
             ? pathname === "/dashboard"
-            : pathname === item.href || pathname.startsWith(item.href + "/");
+            : item.href === "/dashboard/events"
+              ? pathname === "/dashboard/events" || (pathname.startsWith("/dashboard/events/") && !pathname.startsWith("/dashboard/events/new"))
+              : pathname === item.href || pathname.startsWith(item.href + "/");
         const Icon = item.icon;
         return (
           <Link
@@ -102,6 +104,7 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
@@ -128,7 +131,7 @@ export function DashboardShell({
           <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-md">
             <div className="flex h-[72px] items-center justify-between gap-4 px-4 sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
-                <Sheet>
+                <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                   <SheetTrigger render={<Button variant="outline" size="icon" className="shrink-0 lg:hidden" />} nativeButton>
                     <Menu className="size-5" />
                     <span className="sr-only">Open menu</span>
@@ -136,10 +139,10 @@ export function DashboardShell({
                   <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0">
                     <SheetHeader className="border-b border-sidebar-border px-5 py-4">
                       <SheetTitle className="text-left">
-                        <Brand />
+                        <Brand collapsed={false} />
                       </SheetTitle>
                     </SheetHeader>
-                    <NavLinks pathname={pathname} />
+                    <NavLinks pathname={pathname} onNavigate={() => setMobileOpen(false)} />
                   </SheetContent>
                 </Sheet>
 
